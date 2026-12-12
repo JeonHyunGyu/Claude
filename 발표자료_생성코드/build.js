@@ -91,14 +91,8 @@ async function icon(Comp, hex, size = 256) {
   pres.addSection({ title: "표지" });
   {
     const s = pres.addSlide({ masterName: "TITLE", sectionTitle: "표지" });
-    s.addShape(S.roundRect, { x: 0.78, y: 0.6, w: 6.3, h: 0.74, rectRadius: 0.37,
-      fill: { color: COL.text }, line: { type: "none" }, objectName: "top pill" });
-    txt(s, "UNIVERSITY OF SEOUL", { x: 1.2, y: 0.6, w: 3.4, h: 0.74, fontSize: 15, color: COL.white,
-      valign: "middle", fontFace: "Arial", objectName: "pill text" });
-    s.addShape(S.roundRect, { x: 4.75, y: 0.77, w: 2.1, h: 0.4, rectRadius: 0.2,
-      fill: { color: COL.blue }, line: { type: "none" }, objectName: "pill accent" });
-    s.addShape(S.line, { x: 5.0, y: 0.97, w: 1.55, h: 0, line: { color: HEX.white, width: 1.25, endArrowType: "arrow" },
-      objectName: "pill arrow" });
+    // 왼쪽 위: 서울시립대 가로 엠블럼
+    s.addImage({ path: A("wordmark.png"), x: 0.95, y: 0.6, w: 4.48, h: 0.62, altText: "서울시립대학교" });
 
     txt(s, "강우 발생에 따른", { x: 1.83, y: 2.75, w: 14.2, h: 1.0, fontSize: 40, color: COL.muted,
       valign: "middle", objectName: "subtitle" });
@@ -109,11 +103,6 @@ async function icon(Comp, hex, size = 256) {
       valign: "top", lineSpacingMultiple: 1.1, isTextBox: true, objectName: "main title" });
     txt(s, "교통AI분석모형 기말발표", { x: 1.83, y: 6.7, w: 10, h: 0.7, fontSize: 26, color: COL.blue,
       bold: true, valign: "middle", objectName: "course" });
-
-    // 서울시립대 휘장 (템플릿의 원형 포인트 자리)
-    s.addShape(S.ellipse, { x: 15.42, y: 6.74, w: 2.6, h: 2.6, fill: { color: COL.white },
-      line: { color: HEX.blue, width: 1 }, objectName: "seal bg" });
-    s.addImage({ path: A("seal.png"), x: 15.57, y: 6.89, w: 2.3, h: 2.3, altText: "서울시립대학교 휘장" });
 
     const info = [["발표자", "서울시립대학교 스마트시티학과 석사과정 전현규"], ["발표일", "2026. 12. 14."]];
     info.forEach(([k, v], i) => {
@@ -127,106 +116,77 @@ async function icon(Comp, hex, size = 256) {
     );
   }
 
-  // ═════════ 2. 피드백 반영 ═════════
+  // ═════════ 2. 연구 재설계 및 분석 대상 선정 (중간발표 반영 + 선정 이유 + 연구 질문) ═════════
   pres.addSection({ title: "Part 1 연구 개요" });
   {
-    const s = content("Part 1 연구 개요", "Part 1  연구 개요", "중간발표 피드백을 반영해 연구를 재설계했다");
-    const cols = [
-      { x: 1.24, w: 5.3, head: "중간발표" },
-      { x: 6.84, w: 5.4, head: "피드백 · 보완 방향" },
-      { x: 12.54, w: 6.24, head: "최종 연구" },
+    const s = content("Part 1 연구 개요", "Part 1  연구 개요", "연구 재설계 및 분석 대상 선정");
+    // 왼쪽: 중간발표 → 최종
+    txt(s, "중간발표 피드백 반영", { x: 1.24, y: 3.3, w: 8.6, h: 0.45, fontSize: 20, bold: true, color: COL.blue, valign: "middle" });
+    const hd = (t) => ({ text: t, options: { bold: true, color: COL.white, fill: { color: COL.blue }, fontSize: 16 } });
+    const c = (t, o = {}) => ({ text: t, options: Object.assign({ fontSize: 16 }, o) });
+    const fin = (t) => c(t, { bold: true, color: COL.blue, fill: { color: COL.tint } });
+    s.addTable([
+      [hd("구분"), hd("중간발표"), hd("최종 연구")],
+      [c("대상", { bold: true }), c("송파대로 2개 링크"), fin("테헤란로 업무지구 10개 링크")],
+      [c("기간", { bold: true }), c("2026년 5~7월, 92일"), fin("2024~2026년 6~8월, 평일 188일")],
+      [c("분석 단위", { bold: true }), c("링크 × 24시간"), fin("6개 시간대, 링크별 차이 검정")],
+      [c("분석 방법", { bold: true }), c("기초통계 · 검정 · 회귀"), fin("고정효과 회귀, 이분산 회귀, 와일드 부트스트랩")],
+    ], { x: 1.24, y: 3.85, w: 8.6, colW: [1.75, 3.05, 3.8], rowH: [0.52, 0.8, 0.8, 0.8, 0.8],
+      border: { type: "solid", color: "D9D9D9", pt: 0.75 }, valign: "middle", margin: [0.06, 0.15, 0.06, 0.15],
+      color: HEX.text });
+
+    // 오른쪽: 테헤란로 선정 이유
+    txt(s, "테헤란로 선정 이유", { x: 10.3, y: 3.3, w: 8.48, h: 0.45, fontSize: 20, bold: true, color: COL.blue, valign: "middle" });
+    const reasons = [
+      ["01", "평소에도 혼잡한 업무지구", "“비가 오면 이 구간이 더 막히지 않을까?”라는 질문에서 출발"],
+      ["02", "뚜렷한 시간대별 교통 수요", "출퇴근·업무 시간대에 따라 혼잡 양상이 달라 시간대별 비교에 적합"],
+      ["03", "연속된 구간 비교 가능", "강남역~포스코사거리 5개 구간(양방향 10개 링크), 삼성역 쪽 공사 구간 제외"],
     ];
-    cols.forEach((c, i) => txt(s, c.head, { x: c.x, y: 3.3, w: c.w, h: 0.5, fontSize: 20, bold: true,
-      color: i === 2 ? COL.blue : COL.muted, align: "center", valign: "middle" }));
-    const rows = [
-      ["분석 대상", "송파대로 2개 링크", "링크 수 확대, 구간 선정 이유", "테헤란로 업무지구 10개 링크"],
-      ["분석 기간", "2026년 5~7월, 92일", "강우 표본 보강 (중간발표 계획 이행)", "2024~2026년 6~8월, 평일 188일"],
-      ["분석 단위", "링크 × 24시간 비교", "시간대별 · 구간별 분석", "6개 시간대 + 링크별 차이 검정"],
-      ["분석 방법", "기초통계 · 검정 · 회귀", "반복관측 · 적은 강우일 고려", "고정효과 회귀 · 이분산 회귀 · 와일드 부트스트랩"],
-    ];
-    rows.forEach((r, i) => {
-      const y = 3.95 + i * 1.68, h = 1.46;
-      panel(s, cols[0].x, y, cols[0].w, h, COL.panel, `before ${i + 1}`);
+    reasons.forEach(([n, k, v], i) => {
+      const y = 3.85 + i * 1.25;
+      panel(s, 10.3, y, 8.48, 1.15, COL.panel, `reason ${n}`);
+      txt(s, n, { x: 10.7, y, w: 0.8, h: 1.15, fontSize: 24, bold: true, color: COL.blue, fontFace: "Arial", valign: "middle" });
       txt(s, [
-        { text: r[0], options: { fontSize: 15, color: COL.muted, bold: true, breakLine: true } },
-        { text: r[1], options: { fontSize: 20 } },
-      ], { x: cols[0].x + 0.45, y, w: cols[0].w - 0.6, h, valign: "middle", paraSpaceAfter: 4 });
-      s.addShape(S.homePlate, { x: cols[1].x, y: y + 0.28, w: cols[1].w, h: h - 0.56,
-        fill: { color: COL.white }, line: { color: HEX.blue, width: 1.25 }, objectName: `feedback ${i + 1}` });
-      txt(s, r[2], { x: cols[1].x + 0.25, y: y + 0.28, w: cols[1].w - 0.75, h: h - 0.56, fontSize: 18,
-        color: COL.blue, align: "center", valign: "middle" });
-      panel(s, cols[2].x, y, cols[2].w, h, COL.tint, `after ${i + 1}`);
-      txt(s, r[3], { x: cols[2].x + 0.45, y, w: cols[2].w - 0.7, h, fontSize: 21, bold: true, color: COL.blue,
-        valign: "middle" });
+        { text: k, options: { bold: true, fontSize: 19, breakLine: true } },
+        { text: v, options: { fontSize: 16, color: COL.muted } },
+      ], { x: 11.6, y, w: 7.0, h: 1.15, valign: "middle", paraSpaceAfter: 2 });
     });
-    s.addNotes(
-      "[약 25초]\n중간발표에서는 송파대로 2개 링크, 92일 자료로 연구계획을 발표했습니다. " +
-      "링크 수를 늘리고 구간 선정 이유를 밝히라는 피드백을 반영해, 대상을 테헤란로 업무지구 10개 링크로 바꿨습니다. " +
-      "강우 표본이 부족하면 기간을 늘리겠다는 계획에 따라 2024년부터 2026년까지 3개년 여름 평일 188일로 확대했고, " +
-      "시간대별·구간별 분석과, 반복관측과 적은 강우일을 고려한 검증 방법을 추가했습니다."
-    );
-  }
 
-  // ═════════ 3. 연구 계기·질문·활용 목표 ═════════
-  {
-    const s = content("Part 1 연구 개요", "Part 1  연구 개요", "혼잡한 업무지구는 비가 오면 더 막히지 않을까?");
-    // 왼쪽: 연구 계기
-    s.addShape(S.snip1Rect, { x: 1.24, y: 3.35, w: 7.3, h: 7.25, fill: { color: COL.blue },
-      line: { type: "none" }, flipH: true, objectName: "motivation card" });
-    s.addImage({ data: await icon(fa.FaCloudRain, HEX.white), x: 1.85, y: 3.95, w: 0.85, h: 0.85, altText: "비 아이콘" });
-    txt(s, "연구 계기", { x: 2.95, y: 3.95, w: 4.5, h: 0.85, fontSize: 20, bold: true, color: COL.white, valign: "middle" });
-    txt(s, [
-      { text: "테헤란로는 평소에도 혼잡한 업무지구", options: { breakLine: true, fontSize: 21 } },
-      { text: "“비가 오면 이 구간이", options: { breakLine: true, fontSize: 34, bold: true } },
-      { text: "더 막히지 않을까?”", options: { fontSize: 34, bold: true } },
-    ], { x: 1.85, y: 5.15, w: 6.4, h: 2.6, color: COL.white, paraSpaceAfter: 10, valign: "top" });
-    s.addShape(S.line, { x: 1.85, y: 8.05, w: 6.1, h: 0, line: { color: HEX.mid, width: 1 } });
-    txt(s, [
-      { text: "문제의식", options: { bold: true, fontSize: 18, breakLine: true } },
-      { text: "하루 전체나 모든 구간을 평균하면 시간대·구간별 변화가 서로 상쇄되어 가려질 수 있음", options: { fontSize: 19 } },
-    ], { x: 1.85, y: 8.35, w: 6.2, h: 2.0, color: COL.white, paraSpaceAfter: 6 });
-
-    // 오른쪽 위: 연구 질문
-    txt(s, "연구 질문", { x: 9.0, y: 3.35, w: 5, h: 0.45, fontSize: 20, bold: true, color: COL.blue, valign: "middle" });
-    const rqs = [
+    // 아래: 연구 질문과 활용 목표
+    const qs = [
       ["RQ1", "비가 오면 평균속도가 시간대·구간별로 다르게 떨어지는가?"],
       ["RQ2", "비가 오면 같은 시간대 속도가 날마다 들쭉날쭉한 정도(변동성)도 커지는가?"],
     ];
-    rqs.forEach(([k, v], i) => {
-      const y = 3.95 + i * 1.6;
-      panel(s, 9.0, y, 9.78, 1.4, COL.panel, k);
-      txt(s, k, { x: 9.45, y, w: 1.2, h: 1.4, fontSize: 24, bold: true, color: COL.blue, valign: "middle",
-        fontFace: "Arial" });
-      txt(s, v, { x: 10.75, y, w: 7.8, h: 1.4, fontSize: 20, valign: "middle" });
+    qs.forEach(([k, v], i) => {
+      const x = 1.24 + i * 5.85;
+      s.addShape(S.rect, { x, y: 7.95, w: 5.6, h: 2.65, fill: { color: COL.tint }, line: { type: "none" }, objectName: k });
+      txt(s, k, { x: x + 0.4, y: 8.2, w: 2, h: 0.55, fontSize: 24, bold: true, color: COL.blue, fontFace: "Arial", valign: "middle" });
+      txt(s, v, { x: x + 0.4, y: 8.85, w: 4.85, h: 1.55, fontSize: 18 });
     });
-    // 오른쪽 아래: 활용 목표
-    txt(s, "활용 목표", { x: 9.0, y: 7.35, w: 5, h: 0.45, fontSize: 20, bold: true, color: COL.blue, valign: "middle" });
-    const goals = [
-      [fa.FaTrafficLight, "실무", "강우 시 교통정보·교통관리를 언제, 어디에 집중할지 판단하는 근거"],
-      [fa.FaBrain, "AI 모형", "통행속도 예측 모형에 강우를 어떻게 반영해야 하는지에 대한 시사점"],
-    ];
-    for (let i = 0; i < goals.length; i++) {
-      const [Ic, k, v] = goals[i];
-      const x = 9.0 + i * 5.01;
-      s.addShape(S.rect, { x, y: 7.95, w: 4.77, h: 2.65, fill: { color: COL.tint }, line: { type: "none" },
-        objectName: `goal ${k}` });
-      s.addImage({ data: await icon(Ic, HEX.blue), x: x + 0.4, y: 8.25, w: 0.6, h: 0.6, altText: k });
-      txt(s, k, { x: x + 1.15, y: 8.25, w: 3.3, h: 0.6, fontSize: 21, bold: true, color: COL.blue, valign: "middle" });
-      txt(s, v, { x: x + 0.4, y: 9.0, w: 4.05, h: 1.45, fontSize: 18 });
-    }
+    s.addShape(S.rect, { x: 12.94, y: 7.95, w: 5.84, h: 2.65, fill: { color: COL.blue }, line: { type: "none" }, objectName: "goals" });
+    txt(s, "활용 목표", { x: 13.34, y: 8.2, w: 5, h: 0.55, fontSize: 20, bold: true, color: COL.white, valign: "middle" });
+    txt(s, [
+      { text: "실무: ", options: { bold: true } },
+      { text: "강우 시 교통정보·관리를 언제, 어디에 집중할지 판단 근거", options: { breakLine: true } },
+      { text: "AI 모형: ", options: { bold: true } },
+      { text: "속도 예측 모형에 강우를 반영하는 방법에 대한 시사점" },
+    ], { x: 13.34, y: 8.85, w: 5.15, h: 1.6, fontSize: 17, color: COL.white, paraSpaceAfter: 8 });
     s.addNotes(
-      "[약 35초]\n이 연구는 단순한 질문에서 출발했습니다. 테헤란로는 업무지구라 평소에도 혼잡한데, 비가 오면 이 구간이 더 막히지 않을까? " +
-      "그런데 하루 전체나 모든 구간을 평균하면 시간대·구간별 변화가 서로 상쇄되어 보이지 않을 수 있습니다.\n" +
-      "그래서 두 가지를 묻습니다. 첫째, 비가 오면 평균속도가 시간대·구간별로 다르게 떨어지는가. " +
-      "둘째, 같은 시간대의 속도가 날마다 얼마나 들쭉날쭉한지, 즉 변동성도 커지는가.\n" +
-      "이 답을 통해 실무에서는 강우 시 교통정보와 관리를 언제, 어디에 집중할지, " +
-      "AI 모형에서는 속도 예측 모형에 강우를 어떻게 넣어야 하는지에 대한 근거를 얻고자 합니다."
+      "[약 60초]\n중간발표에서는 송파대로 2개 링크, 92일 자료로 연구계획을 발표했습니다. " +
+      "링크 수를 늘리고 구간 선정 이유를 밝히라는 피드백을 반영해 대상을 테헤란로 업무지구 10개 링크로 바꿨고, " +
+      "강우 표본을 늘리기 위해 2024년부터 2026년까지 3개년 여름 평일 188일로 확대했습니다. " +
+      "분석도 시간대별·구간별로 나누고, 반복관측과 적은 강우일을 고려한 검증 방법을 추가했습니다.\n" +
+      "테헤란로를 고른 이유는 세 가지입니다. 첫째, 평소에도 혼잡한 업무지구라서 '비가 오면 더 막히지 않을까'라는 질문에 맞는 곳입니다. " +
+      "둘째, 출퇴근과 업무 시간에 따라 교통 수요가 뚜렷하게 달라 시간대별로 비교하기 좋습니다. " +
+      "셋째, 강남역부터 포스코사거리까지 연속된 5개 구간을 양방향으로 비교할 수 있고, 삼성역 쪽은 대규모 공사 영향을 줄이기 위해 제외했습니다.\n" +
+      "연구 질문은 두 가지입니다. 비가 오면 평균속도가 시간대·구간별로 다르게 떨어지는가, 그리고 날마다 들쭉날쭉한 정도, 즉 변동성도 커지는가입니다. " +
+      "이를 통해 실무에서는 강우 시 교통정보와 관리를 언제, 어디에 집중할지, AI 모형에서는 강우를 어떻게 반영할지에 대한 근거를 얻고자 합니다."
     );
   }
 
   // ═════════ 4. 기존 연구와 차별성 ═════════
   {
-    const s = content("Part 1 연구 개요", "Part 1  연구 개요", "기존 연구와 본 연구의 차별성");
+    const s = content("Part 1 연구 개요", "Part 1  연구 개요", "선행연구 검토 및 차별성");
     txt(s, "기존 연구", { x: 1.24, y: 3.3, w: 5, h: 0.45, fontSize: 20, bold: true, color: COL.muted, valign: "middle" });
     const studies = [
       ["정은비 외 (2013)", "서울–춘천고속도로 · 강우수준별 속도 차이, 속도 예측"],
@@ -274,13 +234,13 @@ async function icon(Comp, hex, size = 256) {
   // ═════════ 5. 분석 대상 ═════════
   pres.addSection({ title: "Part 2 분석 설계" });
   {
-    const s = content("Part 2 분석 설계", "Part 2  분석 설계", "테헤란로 업무지구 10개 링크, 3개년 여름 평일");
+    const s = content("Part 2 분석 설계", "Part 2  분석 설계", "분석 대상 및 자료");
     s.addImage({ path: A("map.jpg"), x: 1.24, y: 3.3, w: 10.6, h: 10.6 * 1940 / 3700,
       altText: "테헤란로 강남역~포스코사거리 분석 구간 지도" });
     const rx = 12.3, rw = 6.48;
     txt(s, [
-      { text: "선정 이유", options: { bold: true, color: COL.blue, fontSize: 20, breakLine: true } },
-      { text: "업무지구라 시간대별 교통 수요 변화가 뚜렷하고, 연속된 5개 구간을 비교할 수 있음", options: { fontSize: 18 } },
+      { text: "분석 구간", options: { bold: true, color: COL.blue, fontSize: 20, breakLine: true } },
+      { text: "강남역~포스코사거리 5개 구간 × 양방향 = 10개 링크 (삼성역 쪽 공사 구간 제외)", options: { fontSize: 18 } },
     ], { x: rx, y: 3.3, w: rw, h: 1.75, paraSpaceAfter: 6 });
     txt(s, [
       { text: "자료", options: { bold: true, color: COL.blue, fontSize: 20, breakLine: true } },
@@ -319,7 +279,7 @@ async function icon(Comp, hex, size = 256) {
 
   // ═════════ 6. 분석 방법 ═════════
   {
-    const s = content("Part 2 분석 설계", "Part 2  분석 설계", "단계적으로 더 엄격하게 검증했다");
+    const s = content("Part 2 분석 설계", "Part 2  분석 설계", "단계별 분석 방법");
     const steps = [
       ["STEP 1", "기초통계", "강우·비강우 평균속도, SD, CV", "변화 양상 탐색"],
       ["STEP 2", "고정효과 회귀", "평균속도 차이", "링크·시간대, 월, 요일마다 원래 다른 속도 수준 통제"],
@@ -347,11 +307,10 @@ async function icon(Comp, hex, size = 256) {
     });
     s.addShape(S.rect, { x: 1.24, y: 9.55, w: 17.54, h: 1.0, fill: { color: COL.tint }, line: { type: "none" },
       objectName: "cluster note" });
-    s.addImage({ data: await icon(fa.FaCalendarAlt, HEX.blue), x: 1.6, y: 9.77, w: 0.56, h: 0.56, altText: "달력" });
     txt(s, [
       { text: "모든 검정에 날짜 단위 묶음 반영  ", options: { bold: true, color: COL.blue } },
       { text: "같은 날의 관측은 날씨·교통 상황을 공유해 서로 닮았으므로, 날짜를 하나의 묶음으로 보고 불확실성을 계산", options: {} },
-    ], { x: 2.4, y: 9.55, w: 16.1, h: 1.0, fontSize: 18, valign: "middle" });
+    ], { x: 1.6, y: 9.55, w: 16.9, h: 1.0, fontSize: 18, valign: "middle" });
     s.addNotes(
       "[약 35초]\n분석은 단계적으로 엄격하게 진행했습니다. 기초통계로 양상을 확인하고, 고정효과 회귀로 링크·시간대, 월, 요일마다 원래 다른 속도 수준을 통제했습니다.\n" +
       "변동성은 이분산 회귀로 평균과 동시에 추정했습니다. 평균을 잘못 맞추면 그 차이가 변동성으로 잘못 계산되기 때문입니다.\n" +
@@ -374,7 +333,7 @@ async function icon(Comp, hex, size = 256) {
   // ═════════ 7. 결과 1: 평균속도 ═════════
   pres.addSection({ title: "Part 3 분석 결과" });
   {
-    const s = content("Part 3 분석 결과", "Part 3  분석 결과", "비가 오면 속도가 떨어지고, 그 크기는 시간대·구간마다 다르다");
+    const s = content("Part 3 분석 결과", "Part 3  분석 결과", "시간대·구간별 평균속도 변화");
     s.addShape(S.rect, { x: 1.24, y: 3.3, w: 11.0, h: 7.3, fill: { color: COL.white },
       line: { color: "D9D9D9", width: 0.75 }, objectName: "chart frame" });
     const labels = ["심야·새벽", "오전 첨두", "주간 비첨두", "오후 첨두", "혼잡 해소", "야간 비첨두"];
@@ -423,7 +382,7 @@ async function icon(Comp, hex, size = 256) {
 
   // ═════════ 8. 결과 2: 변동성 ═════════
   {
-    const s = content("Part 3 분석 결과", "Part 3  분석 결과", "19~21시 변동성 증가 경향은 있으나 통계적으로 확인되지 않았다");
+    const s = content("Part 3 분석 결과", "Part 3  분석 결과", "시간대별 속도 변동성 변화");
     s.addShape(S.rect, { x: 1.24, y: 3.3, w: 11.0, h: 7.3, fill: { color: COL.white },
       line: { color: "D9D9D9", width: 0.75 }, objectName: "chart frame" });
     const labels = ["심야·새벽", "오전 첨두", "주간 비첨두", "오후 첨두", "혼잡 해소", "야간 비첨두"];
@@ -473,18 +432,18 @@ async function icon(Comp, hex, size = 256) {
   // ═════════ 9. 결론 ═════════
   pres.addSection({ title: "Part 4 결론 및 활용" });
   {
-    const s = content("Part 4 결론 및 활용", "Part 4  결론 및 활용", "시간대·구간별 보정의 근거는 확보, 변동성 보정은 추가 검증 필요");
+    const s = content("Part 4 결론 및 활용", "Part 4  결론 및 활용", "결론 및 활용 방안");
     const hd = (t) => ({ text: t, options: { bold: true, color: COL.white, fill: { color: COL.blue }, fontSize: 18 } });
     const cell = (t, o = {}) => ({ text: t, options: Object.assign({ fontSize: 18, color: COL.text }, o) });
     const ok = (t) => cell(t, { bold: true, color: COL.blue });
     const rows = [
       [hd("활용 목표"), hd("결과"), hd("시사점")],
       [cell("실무: 언제·어디에 집중?", { bold: true }), cell("혼잡·혼잡 해소 시간대에 큰 감소, 구간 차이 존재"),
-        ok("✔ 일괄 보정보다 시간대·구간별 교통정보·관리")],
+        ok("일괄 보정보다 시간대·구간별 교통정보·관리")],
       [cell("AI 모형: 강우 반영 방법?", { bold: true }), cell("비 효과가 시간대·구간에 따라 다름"),
-        ok("✔ 강우를 시간대·구간과의 상호작용으로 반영")],
+        ok("강우를 시간대·구간과의 상호작용으로 반영")],
       [cell("예측 범위(불확실성) 보정?", { bold: true }), cell("변동성 증가 경향, 통계적으로 미확인"),
-        cell("△ 근거 부족, 강우일을 늘려 검증 필요", { bold: true, color: COL.muted })],
+        cell("근거 부족, 강우일을 늘려 검증 필요", { bold: true, color: COL.muted })],
     ];
     s.addTable(rows, { x: 1.24, y: 3.3, w: 17.54, colW: [4.4, 6.2, 6.94], rowH: [0.65, 1.05, 1.05, 1.05],
       border: { type: "solid", color: "D9D9D9", pt: 0.75 }, fill: { color: COL.white }, valign: "middle",
@@ -548,7 +507,7 @@ async function icon(Comp, hex, size = 256) {
   }
   // A2 평균모형 설정과 변동성
   {
-    const s = content("부록 (질의응답용)", "부록 A2", "평균을 덜 맞추면 가짜 변동성이 생긴다");
+    const s = content("부록 (질의응답용)", "부록 A2", "평균모형 설정에 따른 변동성 추정 차이");
     s.addChart(pres.charts.BAR, [{ name: "모형별 표준편차 변화율(%)", labels: ["M1 (비 효과 1개)\n+7.8%", "M2 (시간대별 6개)\n+6.4%", "M3 (링크×시간대 60개)\n+3.4%"],
       values: [7.79, 6.37, 3.39] }], Object.assign(chartBase(), {
       x: 1.24, y: 3.3, w: 10.5, h: 7.0, barDir: "col",
@@ -570,7 +529,7 @@ async function icon(Comp, hex, size = 256) {
   }
   // A3 시뮬레이션
   {
-    const s = content("부록 (질의응답용)", "부록 A3", "비 온 날이 적으면 기존 검정은 결과를 과장한다");
+    const s = content("부록 (질의응답용)", "부록 A3", "검정 방식별 오판율 시뮬레이션");
     const hd = (t) => ({ text: t, options: { bold: true, color: COL.white, fill: { color: COL.blue }, fontSize: 18, align: "center" } });
     const c = (t, o = {}) => ({ text: t, options: Object.assign({ fontSize: 18, align: "center" }, o) });
     s.addTable([
@@ -592,7 +551,7 @@ async function icon(Comp, hex, size = 256) {
   }
   // A4 19~21시 링크별
   {
-    const s = content("부록 (질의응답용)", "부록 A4", "혼잡 해소 시간대(19~21시) 링크별 비 효과");
+    const s = content("부록 (질의응답용)", "부록 A4", "혼잡 해소 시간대(19~21시) 링크별 강우 효과");
     const hd = (t) => ({ text: t, options: { bold: true, color: COL.white, fill: { color: COL.blue }, fontSize: 16, align: "center" } });
     const data = [
       ["역삼역→국기원입구", -3.080, -5.660, -0.500], ["선릉역→포스코사거리", -3.006, -4.705, -1.307],
