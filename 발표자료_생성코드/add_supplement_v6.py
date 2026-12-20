@@ -513,6 +513,25 @@ for sh in slides[0].shapes:
     if sh.has_text_frame and sh.text_frame.text.strip() in COVER:
         set_first_text(sh._element, COVER[sh.text_frame.text.strip()])
 
+
+# ============================================================
+# 보고서용 정리: 발표용 슬라이드 노트 모두 삭제, 4쪽 '야간' → '야간 비첨두'
+# ============================================================
+from pptx.opc.constants import RELATIONSHIP_TYPE as RT
+for s in prs.slides:
+    for rid, rel in list(s.part.rels.items()):
+        if rel.reltype == RT.NOTES_SLIDE:
+            s.part.drop_rel(rid)
+for sh in slides[3].shapes:
+    if sh.has_table:
+        for row in sh.table.rows:
+            for cell in row.cells:
+                if cell.text_frame.text.strip() == "야간":
+                    r0 = cell.text_frame.paragraphs[0].runs[0]
+                    r0.text = "야간 비첨두"
+                    for r in cell.text_frame.paragraphs[0].runs[1:]:
+                        r._r.getparent().remove(r._r)
+
 # ============================================================
 # 순서 바꾸기: 새 3장을 7쪽 뒤로, 부록은 맨 뒤
 # ============================================================
