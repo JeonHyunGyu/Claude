@@ -332,7 +332,7 @@ bullets(sA, RX, 6.30, RW - 0.18, 3.5, [
     f"혼잡 해소 {num(sh['비효과_pct'], 1)}%",
     f"오후 첨두는 평소 속도가 가장 낮아({oc['비강우_평균속도']:.1f}km/h) "
     f"통행시간 증가가 가장 큼 (상행 +{up.loc['오후 첨두', '증가_초']:.0f}초)",
-    f"강우 영향은 모든 시간대에서 평소 날짜 간 속도 차이(표준편차)보다 작음 "
+    f"강우 영향은 모든 시간대에서 평소 날짜 간 속도 표준편차보다 작음 "
     f"(최대 {size['비효과/평소SD'].max():.2f}배)"])
 
 # ============================================================
@@ -540,6 +540,23 @@ for s in prs.slides:
                 for r in para.runs:
                     if "서초(401)·강남(400)" in r.text:
                         r.text = r.text.replace("서초(401)·강남(400)", "서초(401)")
+
+# 11쪽 RQ2 문구를 2쪽 연구 질문과 같게, 12쪽 0.057의 단위(분산모형 계수) 명시
+def _replace_in_runs(slide, old, new):
+    n = 0
+    for sh in slide.shapes:
+        tfs = [sh.text_frame] if sh.has_text_frame else []
+        if sh.has_table:
+            tfs = [c.text_frame for r in sh.table.rows for c in r.cells]
+        for tf in tfs:
+            for para in tf.paragraphs:
+                for r in para.runs:
+                    if old in r.text:
+                        r.text = r.text.replace(old, new); n += 1
+    return n
+for s in prs.slides:
+    _replace_in_runs(s, "비가 오면 날짜 간 속도 변동성도 커지는가", "비가 오면 같은 시간대의 날짜 간 속도 변동성도 커지는가")
+    _replace_in_runs(s, "M2 → M3 감소(0.057)는", "M2 → M3 감소(분산모형 계수 0.057)는")
 
 # ============================================================
 # 순서 바꾸기: 새 3장을 7쪽 뒤로, 부록은 맨 뒤
