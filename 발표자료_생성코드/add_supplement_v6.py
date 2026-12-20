@@ -320,14 +320,14 @@ note(sA, 1.60, 9.88, 10.40, [
 
 header(sA, RX, 3.20, RW, "보완 배경")
 bullets(sA, RX, 3.95, RW - 0.18, 1.2, [
-    [("발표 질의: ", True, BLUE), ("평균속도 감소에서 어떤 의미를 찾을 수 있는가", False, "111111")],
+    [("기말발표 질의: ", True, BLUE), ("평균속도 감소에서 어떤 의미를 찾을 수 있는가", False, "111111")],
     "강우 영향의 실제 크기, 평소 혼잡과의 관계, 예측 활용 가능성을 추가로 분석"])
 header(sA, RX, 5.55, RW, "주요 결과")
 oc, sh = size.loc["오후 첨두"], size.loc["혼잡 해소"]
 up = tt[tt["방향"] == "상행"].set_index("시간대")
 bullets(sA, RX, 6.30, RW - 0.18, 3.5, [
     [("같은 비에도 통행시간 증가는 ", False, "111111"),
-     ("밤 2~3초, 저녁 시간대 49~79초", True, BLUE), (" (약 8~11%)", False, "111111")],
+     ("밤 2~3초, 오후·저녁 시간대 49~79초", True, BLUE), (" (약 8~11%)", False, "111111")],
     f"평균속도 변화율: 오전 첨두 {num(size.loc['오전 첨두', '비효과_pct'], 1)}%, "
     f"혼잡 해소 {num(sh['비효과_pct'], 1)}%",
     f"오후 첨두는 평소 속도가 가장 낮아({oc['비강우_평균속도']:.1f}km/h) "
@@ -380,7 +380,7 @@ header(sB, RX, 7.15, RW, "해석")
 bullets(sB, RX, 7.85, RW - 0.18, 2.4, [
     [("같은 시간대 안에서는 ", False, "111111"), ("가설과 반대", True, BLUE),
      (": 평소 빠른 구간이 km/h로 더 크게 감소", False, "111111")],
-    "% 기준으로는 차이가 확인되지 않음 → 같은 시간대 안에서는 비슷한 비율로 감소",
+    "% 기준으로는 평소 속도에 따른 차이가 확인되지 않음 → 같은 시간대 안에서는 비슷한 비율로 감소",
     "시간대를 섞을 때의 관계는 시간대(수요) 차이에서 비롯된 것으로 보임"], sz=1500)
 
 # ============================================================
@@ -421,7 +421,7 @@ table(sC, RX, 3.90, [2.85, 1.64, 1.64], rows, row_h=0.39, sz=1400, emph=((1, 2),
 note(sC, RX, 5.92, RW, ["2024~25년 학습 → 2026년 예측, 단위 km/h, 편향 = 예측 − 실제"], sz=1100)
 header(sC, RX, 6.40, RW, "해석")
 bullets(sC, RX, 7.10, RW - 0.18, 3.2, [
-    [("비를 빼면 강우 시 속도를 ", False, "111111"), ("0.5km/h 과대예측", True, BLUE),
+    [("비를 반영하지 않으면 강우 시 속도를 ", False, "111111"), ("0.5km/h 과대예측", True, BLUE),
      (" → 반영하면 해소", False, "111111")],
     "오차 감소는 2~3%로 작고 통계적으로 미확인: 오차 대부분이 날마다의 흔들림",
     "연도 간 차이는 확인되지 않음 (와일드 p > 0.1)",
@@ -492,7 +492,7 @@ set_paras(tbl.cell(1, 2).text_frame, ["강우 시 교통정보·관리를 집중
                                        "(시간대·구간별 반영의 예측 이점은 미확인)"],
           extra_tpl=normal_p)
 set_paras(C[5].text_frame, ["비가 오면 심야·야간을 제외한 시간대에 속도가 떨어지나, 평소 혼잡한 구간일수록 더 떨어지지는 않음",
-                            "같은 시간대 안에서는 구간과 관계없이 비슷한 비율로 감소",
+                            "같은 시간대 안에서는 평소 혼잡 정도와 관계없이 비슷한 비율로 감소",
                             f"전체 {MINUS}0.62km/h는 박재홍 외(2026)의 {MINUS}0.836km/h와 비슷 (직접 비교는 제한적)"])
 set_paras(C[33].text_frame, ["비 온 날이 적음 (시간대·연도별 7~14일)",
                              "교통량 미통제로 인과가 아닌 연관성",
@@ -523,6 +523,17 @@ for e in (newA, newB, newC):
     sld.remove(e)
 for k, e in enumerate((newA, newB, newC)):
     sld.insert(7 + k, e)
+
+# 참고문헌(원래 9쪽): 이름을 '참고문헌'으로 바꾸고 맨 뒤로 이동
+ref_slide = slides[8]
+for sh in ref_slide.shapes:
+    if sh.has_text_frame and sh.text_frame.text.strip() == "부록 A5":
+        set_first_text(sh._element, "참고문헌")
+for e in list(sld):
+    if prs.part.related_part(e.get(qn("r:id"))) is ref_slide.part:
+        sld.remove(e)
+        sld.append(e)
+        break
 
 # 쪽 번호(필드의 저장된 글자) 갱신
 for i, s in enumerate(prs.slides, 1):
