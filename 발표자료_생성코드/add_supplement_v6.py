@@ -532,6 +532,15 @@ for sh in slides[3].shapes:
                     for r in cell.text_frame.paragraphs[0].runs[1:]:
                         r._r.getparent().remove(r._r)
 
+# 참고문헌 출처: 분석에 쓰지 않은 강남(400) AWS 표기 삭제 (서초만 사용)
+for s in prs.slides:
+    for sh in s.shapes:
+        if sh.has_text_frame:
+            for para in sh.text_frame.paragraphs:
+                for r in para.runs:
+                    if "서초(401)·강남(400)" in r.text:
+                        r.text = r.text.replace("서초(401)·강남(400)", "서초(401)")
+
 # ============================================================
 # 순서 바꾸기: 새 3장을 7쪽 뒤로, 부록은 맨 뒤
 # ============================================================
